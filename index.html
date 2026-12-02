@@ -497,6 +497,35 @@ canvas.addEventListener('click',event=>{
 document.getElementById('closeGameDetail').textContent='Ver los 3 juegos';
 document.getElementById('closeGameDetail').addEventListener('click',closeGameDetail);
 
+function drawChristmasFrame(c,W,H){
+  c.save();
+  // Marco navideño fino en los cuatro bordes, sin cubrir el marcador.
+  const edge=30;
+  c.fillStyle='#b51f32';c.fillRect(0,0,W,edge);c.fillRect(0,H-edge,W,edge);
+  c.fillStyle='#176b43';c.fillRect(0,edge,W,5);c.fillRect(0,H-edge-5,W,5);
+  c.fillStyle='#d6ad45';c.fillRect(0,edge+5,W,3);c.fillRect(0,H-edge-8,W,3);
+  c.fillStyle='#176b43';c.fillRect(0,0,edge,H);c.fillRect(W-edge,0,edge,H);
+  c.fillStyle='#b51f32';c.fillRect(edge,0,5,H);c.fillRect(W-edge-5,0,5,H);
+  c.fillStyle='#d6ad45';c.fillRect(edge+5,0,3,H);c.fillRect(W-edge-8,0,3,H);
+  // Guirnaldas de luces discretas por los cuatro lados.
+  const bulb=(x,y,color)=>{
+    c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fillStyle=color;c.fill();
+    c.beginPath();c.arc(x-2,y-2,2,0,Math.PI*2);c.fillStyle='rgba(255,255,255,.75)';c.fill();
+  };
+  const colors=['#f7d56b','#e23a45','#53b978','#f7f0d0'];
+  for(let x=54,k=0;x<W-45;x+=82,k++) { bulb(x,16,colors[k%4]); bulb(x,H-16,colors[(k+2)%4]); }
+  for(let y=62,k=0;y<H-50;y+=88,k++) { bulb(16,y,colors[(k+1)%4]); bulb(W-16,y,colors[(k+3)%4]); }
+  // Esferas navideñas en las esquinas, con pequeños ganchos dorados.
+  const ornament=(x,y,color)=>{
+    c.strokeStyle='#e7c66b';c.lineWidth=3;c.beginPath();c.moveTo(x,y-22);c.lineTo(x,y-13);c.stroke();
+    c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.fillStyle=color;c.fill();
+    c.strokeStyle='#f5d77d';c.lineWidth=2;c.stroke();
+    c.beginPath();c.arc(x-4,y-4,3,0,Math.PI*2);c.fillStyle='rgba(255,255,255,.8)';c.fill();
+  };
+  ornament(42,42,'#d51f36');ornament(W-42,42,'#18834c');
+  ornament(42,H-42,'#18834c');ornament(W-42,H-42,'#d6ad45');
+  c.restore();
+}
 function draw(){
   if(canvas.width!==1100||canvas.height!==1400){canvas.width=1100;canvas.height=1400}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -509,6 +538,7 @@ function draw(){
     ctx.drawImage(detailCanvas,0,590,canvas.width,810);
     ctx.restore();
   }
+  drawChristmasFrame(ctx,canvas.width,canvas.height);
 }
 function drawContent(){
   background();
