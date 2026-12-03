@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb">
+<title>Generadores sociales | Score Béisbol RD</title>
+<style>
+:root{--navy:#10294b;--red:#c9233a;--ink:#172b45;--muted:#6d7c90;--line:#e4eaf1;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px 20px}
+.brand{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px}.ball{width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid #d7e0eb;display:grid;place-items:center;font-size:25px;position:relative}.ball:after{content:"";position:absolute;width:13px;height:8px;background:#c9233a;top:-5px;left:14px;border-radius:8px 8px 2px 2px;transform:rotate(-15deg)}
+.brand strong{display:block;color:var(--navy);font-size:17px;letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1px;margin-top:2px}
+main{max-width:1100px;margin:26px auto;padding:0 16px 36px}.intro h1{font-size:clamp(25px,5vw,38px);line-height:1.05;margin:0;color:var(--navy);letter-spacing:-1px}.intro p{color:var(--muted);margin:9px 0 22px;line-height:1.5}
+.layout{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 8px 26px rgba(16,41,75,.045)}
+.panel h2{font-size:15px;color:var(--navy);margin:0 0 14px}
+.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:17px}
+.platform{border:1px solid var(--line);background:#f8fafc;border-radius:11px;padding:11px 5px;color:var(--navy);font-weight:800;font-size:12px;cursor:pointer}
+.platform.active{background:var(--navy);border-color:var(--navy);color:#fff}
+label{display:block;font-size:12px;font-weight:800;color:#42546b;margin:13px 0 6px}
+select,input{width:100%;border:1px solid #dbe3ec;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.hint{font-size:11px;color:var(--muted);line-height:1.45;margin:13px 0}
+button.action{width:100%;border:0;border-radius:11px;padding:13px 14px;font-weight:900;font-size:13px;cursor:pointer;margin-top:8px}
+.primary{background:var(--red);color:#fff}.secondary{background:#edf2f7;color:var(--navy)}
+.previewHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.previewHead h2{margin:0}.size{font-size:11px;color:var(--muted);font-weight:800;white-space:nowrap}
+.canvasWrap{background:#edf1f6;border-radius:14px;padding:14px;display:flex;justify-content:center;overflow:hidden}
+canvas{display:block;width:min(100%,440px);height:auto;box-shadow:0 7px 22px rgba(16,41,75,.14);background:#fff;border-radius:4px}
+.footnote{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px 0}
+@media(max-width:760px){main{margin:20px auto}.layout{grid-template-columns:1fr}.panel{padding:15px}.previewPanel{order:2}.controls{order:1}.canvasWrap{padding:9px}canvas{width:min(100%,390px)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="ball">⚾</div><div><strong>SCORE BÉISBOL RD</strong><small>DONDE LA PASIÓN DEL BÉISBOL SE VIVE</small></div></div></header>
+<main>
+<section class="intro"><h1>Generadores para redes</h1><p>Tres formatos preparados para publicar la pelota dominicana. Elige la red y el contenido; la vista previa se adapta automáticamente.</p></section>
+<div class="layout">
+<section class="panel controls">
+<h2>Configura tu publicación</h2>
+<div class="platforms" role="group" aria-label="Plataforma">
+<button class="platform active" data-platform="tiktok">TikTok</button>
+<button class="platform" data-platform="instagram">Instagram</button>
+<button class="platform" data-platform="facebook">Facebook</button>
+</div>
+<label for="kind">Tipo de publicación</label>
+<select id="kind"><option value="standings">Tabla de posiciones</option><option value="results">Resultados de hoy</option><option value="schedule">Cartelera de hoy</option></select>
+<label for="headline">Titular</label>
+<input id="headline" value="ASÍ VA LA PELOTA INVERNAL" maxlength="48">
+<label for="subline">Fecha o texto secundario</label>
+<input id="subline" value="TEMPORADA 2026–27" maxlength="42">
+<p class="hint">Esta primera vista usa datos ilustrativos para mostrar el diseño. La conexión con los datos en vivo de la aplicación se hará al integrar y probar el generador.</p>
+<button class="action primary" id="download">Descargar imagen PNG</button>
+<button class="action secondary" id="refresh">Actualizar vista previa</button>
+</section>
+<section class="panel previewPanel">
+<div class="previewHead"><h2>Vista previa</h2><span class="size" id="size">1080 × 1920</span></div>
+<div class="canvasWrap"><canvas id="art" width="1080" height="1920"></canvas></div>
+<p class="footnote">VISTA PREVIA · DATOS DE EJEMPLO · El diseño final tomará los datos reales de Score Béisbol RD.</p>
+</section>
+</div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
+const sizes={tiktok:[1080,1920],instagram:[1080,1350],facebook:[1200,1500]};
+let platform='tiktok';
+const teams=[['TIGRES DEL LICEY','12–6','#1765b4'],['LEONES DEL ESCOGIDO','11–7','#c9233a'],['GIGANTES DEL CIBAO','10–8','#762c49'],['ESTRELLAS ORIENTALES','9–9','#218454'],['ÁGUILAS CIBAEÑAS','8–10','#d5a51b'],['TOROS DEL ESTE','7–11','#e66b28']];
+const matches=[['ÁGUILAS CIBAEÑAS','3','TIGRES DEL LICEY','5','FINAL'],['GIGANTES DEL CIBAO','—','ESTRELLAS ORIENTALES','—','8:30 PM']];
+const fixtures=[['LEONES DEL ESCOGIDO','ÁGUILAS CIBAEÑAS','7:15 PM'],['TIGRES DEL LICEY','ESTRELLAS ORIENTALES','7:30 PM'],['TOROS DEL ESTE','GIGANTES DEL CIBAO','7:30 PM']];
+function rr(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function fit(text,x,y,max,size,color,weight=800){ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';while(ctx.measureText(text).width>max&&size>18){size-=2;ctx.font=weight+' '+size+'px Arial'}ctx.fillText(text,x,y)}
+function drawBall(x,y,r){ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle='#dce4ed';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#d52a43';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x-r*.25,y,r*.7,-1.05,1.05);ctx.stroke();ctx.beginPath();ctx.arc(x+r*.25,y,r*.7,2.1,4.2);ctx.stroke();ctx.restore();ctx.save();ctx.translate(x-15,y-r-9);ctx.rotate(-.12);rr(0,0,36,19,7,'#c9233a');ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(-8,16);ctx.lineTo(9,14);ctx.fillStyle='#c9233a';ctx.fill();ctx.restore()}
+function header(w){ctx.fillStyle='#f5f8fc';ctx.fillRect(0,0,w,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,canvas.height*.19);ctx.fillStyle='#c9233a';ctx.fillRect(0,0,w,13);drawBall(w*.5,canvas.height*.075,canvas.height*.027);ctx.textAlign='center';fit('SCORE BÉISBOL RD',w/2,canvas.height*.125,w*.84,44,'#10294b',900);ctx.fillStyle='#6d7c90';ctx.font='800 18px Arial';ctx.fillText('DONDE LA PASIÓN DEL BÉISBOL SE VIVE',w/2,canvas.height*.15);ctx.textAlign='left';}
+function footer(w,h){ctx.fillStyle='#10294b';ctx.fillRect(0,h-104,w,104);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='800 22px Arial';ctx.fillText('SÍGUENOS PARA MÁS BÉISBOL ⚾',w/2,h-60);ctx.fillStyle='#dce6f2';ctx.font='600 17px Arial';ctx.fillText('Score Béisbol RD',w/2,h-29);ctx.textAlign='left'}
+function render(){const [w,h]=sizes[platform];canvas.width=w;canvas.height=h;document.getElementById('size').textContent=w+' × '+h;header(w);const kind=document.getElementById('kind').value,headline=document.getElementById('headline').value.trim()||'BÉISBOL DOMINICANO',sub=document.getElementById('subline').value.trim();const top=h*.235;ctx.textAlign='center';ctx.fillStyle='#c9233a';ctx.font='900 20px Arial';ctx.fillText(sub.toUpperCase(),w/2,top);fit(headline.toUpperCase(),w/2,top+68,w*.86,48,'#10294b',900);ctx.textAlign='left';const left=w*.07,wide=w*.86;
+if(kind==='standings'){rr(left,top+110,wide,58,13,'#10294b');ctx.fillStyle='#fff';ctx.font='800 19px Arial';ctx.fillText('POSICIÓN',left+25,top+147);ctx.fillText('EQUIPO',left+155,top+147);ctx.textAlign='right';ctx.fillText('G–P',left+wide-28,top+147);ctx.textAlign='left';teams.forEach((t,i)=>{const y=top+180+i*104;rr(left,y,wide,88,14,'#fff','#e2e9f1');ctx.fillStyle=t[2];rr(left+12,y+13,8,62,4,t[2]);ctx.fillStyle='#10294b';ctx.font='900 27px Arial';ctx.fillText(String(i+1),left+38,y+54);fit(t[0],left+105,y+51,wide-250,23,'#172b45',800);ctx.textAlign='right';ctx.font='900 25px Arial';ctx.fillText(t[1],left+wide-28,y+54);ctx.textAlign='left'});}
+else if(kind==='results'){matches.forEach((m,i)=>{const y=top+125+i*240;rr(left,y,wide,205,18,'#fff','#e2e9f1');ctx.fillStyle='#c9233a';ctx.font='900 17px Arial';ctx.fillText(m[4],left+25,y+35);fit(m[0],left+25,y+90,wide*.59,24,'#172b45',900);fit(m[2],left+25,y+155,wide*.59,24,'#172b45',900);ctx.textAlign='right';ctx.fillStyle='#10294b';ctx.font='900 39px Arial';ctx.fillText(m[1]+'  –  '+m[3],left+wide-25,y+124);ctx.textAlign='left';});}
+else{fixtures.forEach((m,i)=>{const y=top+125+i*205;rr(left,y,wide,174,18,'#fff','#e2e9f1');ctx.fillStyle='#c9233a';ctx.font='900 18px Arial';ctx.fillText('JUEGO '+(i+1),left+24,y+34);fit(m[0],left+24,y+82,wide-48,24,'#172b45',900);ctx.fillStyle='#8b98a8';ctx.font='800 17px Arial';ctx.fillText('VS',left+24,y+112);fit(m[1],left+85,y+113,wide-120,23,'#172b45',900);ctx.fillStyle='#c9233a';ctx.font='900 19px Arial';ctx.fillText(m[2],left+24,y+151);});}
+footer(w,h);}
+document.querySelectorAll('.platform').forEach(b=>b.addEventListener('click',()=>{platform=b.dataset.platform;document.querySelectorAll('.platform').forEach(x=>x.classList.toggle('active',x===b));render()}));
+document.getElementById('kind').addEventListener('change',render);document.getElementById('headline').addEventListener('input',render);document.getElementById('subline').addEventListener('input',render);document.getElementById('refresh').addEventListener('click',render);
+document.getElementById('download').addEventListener('click',()=>{render();const a=document.createElement('a');a.download='Score-Beisbol-RD-'+platform+'-'+document.getElementById('kind').value+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+render();
+})();
+</script>
+</body>
+</html>
